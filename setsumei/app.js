@@ -34,6 +34,7 @@
     a: {
       photos: { '集合写真': [], '写真(中)': [], '写真(後)': [] },
       date: '',
+      time: '',
       farmer: null,
       other: null,
       hours: '',
@@ -111,6 +112,8 @@
   // ---------------- 日付 ----------------
   const pad = n => String(n).padStart(2, '0');
   const W = '日月火水木金土';
+  const nowTime = () => { const d = new Date(); d.setMinutes(Math.floor(d.getMinutes() / 5) * 5); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const fmtTime = t => (t ? `${Number(t.split(':')[0])}:${t.split(':')[1]}` : '');
   const toYmd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   function fmtDate(s) {
@@ -246,17 +249,40 @@
     });
   }
 
-  // 活動日付（今日まで。大きなボタンで変える）
+  // 活動日付と始めた時刻（日付は今日まで。大きなボタンで変える）
   function dateStep() {
     return {
-      title: '活動日付',
+      title: '活動日と始めた時刻',
       validate() {
         if (!S.a.date) return '日付を選んでください。';
         if (S.a.date > toYmd(new Date())) return '未来の日付は選べません。';
+        if (!/^\d{2}:\d{2}$/.test(S.a.time)) return '始めた時刻を選んでください。';
         return '';
       },
       render(body) {
         if (!S.a.date) S.a.date = toYmd(new Date());
+        if (!S.a.time) S.a.time = nowTime();
+        const hourText = h('div', { class: 'dt-num' });
+        const minText = h('div', { class: 'dt-num' });
+        const updTime = () => {
+          const [hh, mm] = S.a.time.split(':');
+          hourText.textContent = String(Number(hh));
+          minText.textContent = mm;
+        };
+        // 時・分は日付をまたがずに回す。分は5分ずつ
+        const addHour = n => { const [hh, mm] = S.a.time.split(':').map(Number); S.a.time = `${pad((hh + n + 24) % 24)}:${pad(mm)}`; updTime(); };
+        const addMin = n => { const [hh, mm] = S.a.time.split(':').map(Number); S.a.time = `${pad(hh)}:${pad((Math.round(mm / 5) * 5 + n + 60) % 60)}`; updTime(); };
+        const stepper = (label, textEl, minus, plus) => h('div', { class: 'dt-stepper' },
+          h('button', { class: 'dt-step-btn', 'aria-label': label + 'を減らす', onclick: minus }, '−'),
+          h('div', { class: 'dt-val' }, textEl, h('div', { class: 'dt-unit' }, label)),
+          h('button', { class: 'dt-step-btn', 'aria-label': label + 'を増やす', onclick: plus }, '＋'));
+        const timeCard = h('div', { class: 'dt-card' },
+          h('div', { class: 'dt-label' }, '始めた時刻（＋とーで変えられます）'),
+          h('div', { class: 'dt-time' },
+            stepper('時', hourText, () => addHour(-1), () => addHour(1)),
+            h('div', { class: 'dt-colon' }, ':'),
+            stepper('分', minText, () => addMin(-5), () => addMin(5))),
+          h('button', { class: 'dt-now', onclick: () => { S.a.time = nowTime(); updTime(); } }, '🕒 今の時刻にする'));
         const dateText = h('div', { class: 'dt-date' });
         const todayBtn = h('button', { class: 'dt-day-btn today' }, '今日');
         const nextBtn = h('button', { class: 'dt-day-btn' }, '次の日 ▶');
@@ -273,15 +299,17 @@
         todayBtn.onclick = () => { S.a.date = toYmd(new Date()); upd(); };
         nextBtn.onclick = () => shift(1);
         body.append(
-          h('p', { class: 'hint' }, '活動した日を選んでください。'),
+          h('p', { class: 'hint' }, '活動した日と、始めた時刻を選んでください。'),
           h('div', { class: 'dt-card' },
             h('div', { class: 'dt-label' }, '日にち'),
             dateText,
             h('div', { class: 'dt-days' },
               h('button', { class: 'dt-day-btn', onclick: () => shift(-1) }, '◀ 前の日'),
               todayBtn,
-              nextBtn)));
+              nextBtn)),
+          timeCard);
         upd();
+        updTime();
       }
     };
   }
@@ -420,7 +448,8 @@
     const photoText = key => { const n = donePhotos(key).length; return n ? `${n}枚` : 'なし'; };
     return [
       ['集合写真', photoText('集合写真'), 'photo:集合写真'],
-      ['活動日付', fmtDate(S.a.date), 'date'],
+      ['活動日', fmtDate(S.a.date), 'date'],
+      ['始めた時刻', fmtTime(S.a.time), 'date'],
       ['農業者', `${S.a.farmer || 0}人`, 'farmer'],
       ['農業者以外', `${S.a.other || 0}人`, 'other'],
       ['活動内容', actText() || '（選択なし）', 'activity'],
@@ -524,6 +553,7 @@
     return {
       photos,
       date: S.a.date,
+      time: S.a.time,
       farmer: S.a.farmer || 0,
       other: S.a.other || 0,
       details: act.details,
@@ -534,7 +564,7 @@
 
   function doneMessage(no) {
     return `${DONE_PREFIX}活動報告 No.${no}\n` +
-      `日付：${fmtDate(S.a.date)}\n` +
+      `日時：${fmtDate(S.a.date)} ${fmtTime(S.a.time)}〜\n` +
       `時間：${S.a.hours}時間\n` +
       `参加：農業者${S.a.farmer || 0}人・農業者以外${S.a.other || 0}人\n` +
       `内容：${actText()}`;
