@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <title>中山間直接支払制度（説明用）</title>
+</head>
+<body>
+  <div id="app">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;color:#6b7280;font-family:sans-serif;height:100vh">読み込み中…</div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="sheet-root"></div>
+
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>
+    // 画面が拡大されたり、ずれたりしないようにする（ボタンの連打・ピンチ操作で動かない）
+    (function () {
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+        document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+      });
+      document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      var lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        var now = Date.now();
+        var tag = e.target && e.target.tagName;
+        if (now - lastTouchEnd < 350 && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          var el = e.target.closest && e.target.closest('button, label, input[type=checkbox]');
+          if (el) el.click();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+    })();
+
+    // 画面のファイルは毎回最新を読み込む（スマホに古い画面が残らないように）
+    (function () {
+      var v = Date.now();
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '../style.css?v=' + v;
+      document.head.appendChild(css);
+      var files = ['config.js', 'app.js'];
+      (function next(i) {
+        if (i >= files.length) return;
+        var s = document.createElement('script');
+        s.src = files[i] + '?v=' + v;
+        s.onload = function () { next(i + 1); };
+        s.onerror = function () {
+          document.getElementById('app').textContent = '読み込みに失敗しました。電波の良いところで開き直してください。';
+        };
+        document.body.appendChild(s);
+      })(0);
+    })();
+  </script>
+</body>
+</html>
