@@ -16,13 +16,12 @@
   const DONE_PREFIX = '【記録完了】';
 
   const PHOTO_INFO = {
-    '写真(前)': { title: '活動前（着手前）の写真', hint: '作業を始める前の写真です。3枚まで送れます。' },
     '集合写真': { title: '集合写真', hint: '撮影者以外の人の顔がわかるように撮影してください。3枚まで送れます。' },
     '写真(中)': { title: '活動中（作業中）の写真', hint: '作業している様子の写真です。集合写真を撮った人がうつるように撮影してください。3枚まで送れます。' },
     '写真(後)': { title: '活動後（完了）の写真', hint: '作業が終わったあとの写真です。3枚まで送れます。' }
   };
 
-  const STEPS = ['photo:写真(前)', 'photo:集合写真', 'date', 'farmer', 'other', 'activity', 'photo:写真(中)', 'photo:写真(後)', 'hours', 'confirm'];
+  const STEPS = ['photo:集合写真', 'date', 'farmer', 'other', 'activity', 'photo:写真(中)', 'photo:写真(後)', 'hours', 'confirm'];
 
   // ---------------- 状態 ----------------
   const S = {
@@ -33,7 +32,7 @@
     uploading: 0,
     openCats: {},
     a: {
-      photos: { '写真(前)': [], '集合写真': [], '写真(中)': [], '写真(後)': [] },
+      photos: { '集合写真': [], '写真(中)': [], '写真(後)': [] },
       date: '',
       farmer: null,
       other: null,
@@ -420,7 +419,6 @@
   function summaryRows() {
     const photoText = key => { const n = donePhotos(key).length; return n ? `${n}枚` : 'なし'; };
     return [
-      ['活動前の写真', photoText('写真(前)'), 'photo:写真(前)'],
       ['集合写真', photoText('集合写真'), 'photo:集合写真'],
       ['活動日付', fmtDate(S.a.date), 'date'],
       ['農業者', `${S.a.farmer || 0}人`, 'farmer'],
