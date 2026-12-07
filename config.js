@@ -19,6 +19,11 @@
     ichinowatari: {
       LIFF_ID: '2012636221-EfHVSLFZ',  // LINEログインチャネル「中山間記録」の LIFF「活動記録（一ノ渡集落）」
       GAS_URL: 'https://script.google.com/macros/s/AKfycbw3SQeLu90yu9x6aprFrRwXNG5cl5VfwRWCSfmO_Qq2niFvKPbhXLdgpNaRRAp23a_Y/exec'
+    },
+    // 町役場用
+    yakuba: {
+      LIFF_ID: '2012636221-JbW5BgVw',  // LINEログインチャネル「中山間記録」の LIFF「活動記録（町役場用）」
+      GAS_URL: 'https://script.google.com/macros/s/AKfycbzN-Yj_kqBsh1g-HI6nR7jRIq9lj7IrCMwSot58MCVWfUOvHjo96ENkjcIWJNmxRcQ_/exec'
     }
   };
   var v = new URLSearchParams(location.search).get('v') || 'test';
