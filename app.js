@@ -451,8 +451,8 @@
                   if (o === 'その他' && !on) { const i = document.querySelector('.manual-box input'); if (i) i.focus(); }
                 }
               }, h('span', { class: 'check' }, on ? '✓' : ''), o === 'その他' ? 'その他（自由入力）' : o);
-            })),
-          otherBox);
+            })));
+        if (otherBox) body.append(otherBox);
       }
     };
   }
