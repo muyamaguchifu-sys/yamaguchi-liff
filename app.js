@@ -415,12 +415,30 @@
     };
   }
 
+  // 備品購入の内容を文章にする（「その他」は入力した内容を付ける）
+  function purchaseText() {
+    return S.a.purchase.map(x => (x === 'その他' ? `その他（${(S.a.purchaseOther || '').trim()}）` : x)).join('、');
+  }
+
   // 備品購入の内容（複数選択）
   function purchaseStep() {
     return {
       title: '備品購入の内容',
-      validate: () => (S.a.purchase.length ? '' : '1つ以上選んでください。'),
+      validate() {
+        if (!S.a.purchase.length) return '1つ以上選んでください。';
+        if (S.a.purchase.includes('その他') && !(S.a.purchaseOther || '').trim()) return '「その他」の内容を入力してください。';
+        return '';
+      },
       render(body) {
+        const otherOn = S.a.purchase.includes('その他');
+        // 「その他」を選んだときだけ、内容を入力する欄を出す
+        const otherBox = otherOn ? h('div', { class: 'manual-box' },
+          h('label', {}, '「その他」の内容を入力してください（必須）'),
+          h('input', {
+            class: 'text', type: 'text', placeholder: '例：草刈り機の刃の交換', enterkeyhint: 'done',
+            value: S.a.purchaseOther || '',
+            oninput: e => { S.a.purchaseOther = e.target.value; }
+          })) : null;
         body.append(h('p', { class: 'hint' }, '当てはまるものをすべて選んでください。'),
           h('div', { class: 'choices' },
             S.data.purchaseOptions.map(o => {
@@ -430,9 +448,11 @@
                 onclick: () => {
                   S.a.purchase = on ? S.a.purchase.filter(x => x !== o) : S.a.purchase.concat(o);
                   render();
+                  if (o === 'その他' && !on) { const i = document.querySelector('.manual-box input'); if (i) i.focus(); }
                 }
-              }, h('span', { class: 'check' }, on ? '✓' : ''), o);
-            })));
+              }, h('span', { class: 'check' }, on ? '✓' : ''), o === 'その他' ? 'その他（自由入力）' : o);
+            })),
+          otherBox);
       }
     };
   }
@@ -641,7 +661,7 @@
     if (S.mode === 'purchase') {
       return [
         ['購入日時', fmtDT(S.a.date), 'date'],
-        ['内容', S.a.purchase.join('、'), 'purchaseItems'],
+        ['内容', purchaseText(), 'purchaseItems'],
         ['領収書写真', photoText('領収書写真'), 'photo:領収書写真'],
         ['商品写真', photoText('商品写真'), 'photo:商品写真']
       ];
@@ -760,7 +780,10 @@
     const photos = {};
     Object.keys(S.a.photos).forEach(k => { photos[k] = donePhotos(k); });
     if (S.mode === 'purchase') {
-      return { photos, date: S.a.date, purchase: S.a.purchase };
+      return {
+        photos, date: S.a.date, purchase: S.a.purchase,
+        purchaseOther: S.a.purchase.includes('その他') ? (S.a.purchaseOther || '').trim() : ''
+      };
     }
     const act = collectActivity();
     return {
@@ -775,7 +798,7 @@
 
   function doneMessage(no) {
     if (S.mode === 'purchase') {
-      return `${DONE_PREFIX}備品購入 No.${no}\n購入日時：${fmtDT(S.a.date)}\n内容：${S.a.purchase.join('、')}`;
+      return `${DONE_PREFIX}備品購入 No.${no}\n購入日時：${fmtDT(S.a.date)}\n内容：${purchaseText()}`;
     }
     const act = collectActivity();
     return `${DONE_PREFIX}活動報告 No.${no}\n` +
