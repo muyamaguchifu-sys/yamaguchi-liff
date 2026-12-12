@@ -509,9 +509,10 @@
             h('button', { 'aria-label': n + 'を消す', onclick: () => { S.a.manualNames.splice(i, 1); drawChips(); updCount(); renderFooter(); } }, '×'))));
         };
         const addManual = () => {
-          const v = manualInput.value.trim();
-          if (!v) return;
-          S.a.manualNames.push(v);
+          // 「、」や「,」で区切って何人か入れても、1人ずつに分ける
+          const names = manualInput.value.split(/[、,，\n]+/).map(s => s.trim()).filter(Boolean);
+          if (!names.length) return;
+          names.forEach(n => { if (!S.a.manualNames.includes(n)) S.a.manualNames.push(n); });
           manualInput.value = '';
           drawChips(); updCount(); renderFooter();
         };
@@ -522,7 +523,7 @@
           h('div', { class: 'att-summary' }, h('span', { class: 'hint', style: 'margin:0' }, '参加した人をタップ'), countEl),
           tabs, grid,
           h('div', { class: 'manual-box' },
-            h('label', {}, '名簿にない人を追加'),
+            h('label', {}, S.data.rosterAutoAdd ? '名簿にない人を追加（次の回からは名簿に出ます）' : '名簿にない人を追加'),
             h('div', { class: 'row' }, manualInput, h('button', { class: 'btn-small', onclick: addManual }, '追加')),
             chips)
         );

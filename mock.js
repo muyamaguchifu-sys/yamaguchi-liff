@@ -40,6 +40,7 @@
           others: ['役場', 'JA'],
           locations: ['集落内農用地', '水路', '農道', '集会所'],
           weathers: ['晴れ', '曇り', '雨', '雪'],
+          rosterAutoAdd: true,
           purchaseOptions: ['機械購入', '機械維持管理', '補助金交付', '事務', '委託作業', '資材購入', 'その他'],
           activityOptions: [
             { cat: '道・水路管理活動', items: ['水路の泥上げ', '農道の草刈り', 'その他'] },
